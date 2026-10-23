@@ -108,7 +108,7 @@ def cask_text(release_version, checksum):
   homepage "https://github.com/{REPOSITORY}"
 
   depends_on arch: :arm64
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   binary "unrar"
 end

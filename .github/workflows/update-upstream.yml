@@ -28,6 +28,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # scripts/update-upstream.sh pushes a branch; the job uploads no artifacts.
+          persist-credentials: true
       - name: Import source and open a pull request
         env:
           GH_TOKEN: ${{ github.token }}

@@ -13,19 +13,22 @@ dmg="$dist/unrar_${tag#v}_darwin_arm64.dmg"
 codesign --verify --strict --verbose=2 "$dmg"
 xcrun stapler validate "$dmg"
 spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
-private=$(mktemp -d "${TMPDIR:-/tmp}/unrar-verify.XXXXXX")
-mountpoint="$private/mounted"
+mountpoint=$(mktemp -d "${TMPDIR:-/tmp}/unrar-verify.XXXXXX")
+attached=false
 cleanup() {
   local result=$?
   trap - EXIT
-  if mount | grep -Fq " on $mountpoint "; then
-    hdiutil detach -quiet "$mountpoint" || result=1
+  # macOS may normalize the mount path differently from TMPDIR.
+  if [[ $attached == true ]]; then
+    hdiutil detach -quiet "$mountpoint" || exit 1
   fi
-  rm -rf "$private"
+  if [[ -d $mountpoint ]]; then
+    rmdir "$mountpoint" || result=1
+  fi
   exit "$result"
 }
 trap cleanup EXIT
-mkdir "$mountpoint"
 hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mountpoint" "$dmg"
+attached=true
 codesign --verify --strict --verbose=2 "$mountpoint/unrar"
 python3 "$root/scripts/smoke.py" "$mountpoint/unrar"

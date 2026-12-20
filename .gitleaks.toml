@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Verified SHA-256 of UnRAR 7.30 secpassword.cpp"
+condition = "AND"
+paths = ['''^upstream\.json$''']
+regexTarget = "line"
+regexes = ['''^    "secpassword\.cpp": "27db3d50664d523748a1eeb18b8eec37bc1e1a65e3088afd9441b83385a4e576",$''']
